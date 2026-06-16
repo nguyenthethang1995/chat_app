@@ -1,6 +1,16 @@
 class MessagesController < ApplicationController
   def index
-    render json: { status: 200, data: GroupChat.includes(:messages).find_by(id: params[:group_chat_id]).messages.map { |m| m.json_attributes.merge(image_urls: m.images.attached? ? m.images.map { |image| url_for(image) } : []) } }
+    messages = Message.where(group_chat_id: params[:group_chat_id]).with_attached_images.limit(10).order(id: :asc)
+    if params[:next_cursor]
+      messages = messages.where(id: params[:next_cursor]..)
+    elsif params[:prev_cursor]
+      messages = messages.where(id: ..params[:prev_cursor])
+    end
+
+    render json: {
+      status: 200,
+      data: messages.map { |m| m.json_attributes.merge(image_urls: m.images.attached? ? m.images.map { |image| url_for(image) } : []) }
+    }
   end
 
   def create

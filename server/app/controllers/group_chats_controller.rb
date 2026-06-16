@@ -26,7 +26,6 @@ class GroupChatsController < ApplicationController
 
   def update
     group_chat = GroupChat.find(params[:id])
-
     group_chat.update!(group_chat_params)
 
     render json: {

@@ -30,7 +30,6 @@ const ConfigGroupChat = () => {
           user_group_chats_attributes: [...new Set([...selectedGroupChat.members, ...groupChat.members])].map(member => {
             
             const userGroupChatId = selectedGroupChat.user_group_chats[member];
-            console.log('aaa', userGroupChatId);
             // if the member is new, add it, if not check if it should be kept or destroyed
             if (!userGroupChatId) {
               return { user_id: member };

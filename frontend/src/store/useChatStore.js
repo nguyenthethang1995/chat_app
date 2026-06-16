@@ -78,14 +78,26 @@ export const useChatStore = create((set, get) => ({
     }
   },
 
-  getMessages: async (groupId) => {
+  getMessages: async (groupId, nextCursor = null, previousCursor = null) => {
     set({ isMessagesLoading: true });
     const { authToken } = useAuthStore.getState();
     const { messages } = get();
     try {
-      const res = await axiosInstance.get(`/group_chats/${groupId}/messages`, { headers: { "Authorization": authToken } });
-      messages[groupId] = res.data.data
-      
+      const res = await axiosInstance.get(`/group_chats/${groupId}/messages`, {
+        headers: { "Authorization": authToken },
+        params: {
+          next_cursor: nextCursor,
+          prev_cursor: previousCursor
+        }
+      });
+      if (nextCursor) {
+        messages[groupId] = [...(messages[groupId] || []), ...res.data.data];
+      } else if (previousCursor) {
+        messages[groupId] = [...res.data.data, ...(messages[groupId] || [])];
+      } else {
+        messages[groupId] = res.data.data;
+      }
+
       set({ messages: messages });
     } catch (error) {
       toast.error(error.response.data.message);
@@ -125,7 +137,7 @@ export const useChatStore = create((set, get) => ({
 
     const subscribeGroup = groupChat || selectedGroupChat
 
-    await socket.send(JSON.stringify(
+    await socket && socket.send(JSON.stringify(
       { "command": "subscribe", "identifier": JSON.stringify({ channel: "GroupChatChannel", id: subscribeGroup.id }) }
     ))
 
